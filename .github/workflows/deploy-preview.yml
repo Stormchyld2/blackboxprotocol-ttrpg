@@ -1,0 +1,59 @@
+name: Deploy development preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: hosting-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: website-block-3
+          persist-credentials: false
+      - name: Upload public website
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, ssl, os, pathlib, io
+          root = pathlib.Path('.')
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html')]
+          assert all(p.is_file() for p in pages), 'Missing website pages'
+          files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
+          with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
+              ftp.connect(os.environ['FTP_SERVER'],21)
+              ftp.auth()
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/')
+              for p in sorted(files, key=lambda p: p.name == 'index.html'):
+                  ftp.cwd('/')
+                  for part in p.parts[:-1]:
+                      try: ftp.mkd(part)
+                      except ftplib.error_perm: pass
+                      ftp.cwd(part)
+                  data = p.read_bytes()
+                  if p.suffix == '.html':
+                      data = data.replace(b'</head>', b'<meta name="robots" content="noindex,nofollow"></head>',1)
+                  ftp.storbinary('STOR '+p.name,io.BytesIO(data))
+                  assert ftp.size(p.name) == len(data), 'Remote size mismatch'
+              print(f'Uploaded and size-verified {len(files)} files')
+          PY
+      - name: Verify public homepage
+        run: |
+          curl --fail --show-error --silent --location --retry 5 --retry-delay 5 https://blackboxprotocol-ttrpg.com/ -o /tmp/home.html
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('/tmp/home.html').read_text().lower()
+          assert 'blackbox protocol' in html and 'signal lost' in html and 'dead zone' in html, 'Expected homepage content missing'
+          print('Public homepage content verified')
+          PY
