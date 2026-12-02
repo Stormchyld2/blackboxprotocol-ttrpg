@@ -35,3 +35,16 @@
   desktop.addEventListener('change', sync);
   sync();
 })();
+
+/* Reveal homepage sections once, without hiding content when JS is unavailable. */
+(()=> {
+  if (!document.querySelector('.hero') || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('home-section-arrive');
+      observer.unobserve(entry.target);
+    }
+  }, {threshold: 0.08});
+  document.querySelectorAll('main > .hero ~ .section').forEach(section => observer.observe(section));
+})();
