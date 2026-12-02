@@ -2,3 +2,22 @@
 main .section{padding-block:clamp(1.25rem,2.5vw,2.5rem)}.hero-cover{width:min(100%,18rem)}.era-card img{max-height:22rem}.era-card{gap:.65rem}.hero-grid{gap:1.5rem}@media(min-width:1024px){.hero-grid{grid-template-columns:1.5fr 1fr}}
 /* Lift the original handbook artwork above the page without changing the covers. */
 .hero-cover,.era-card img{filter:drop-shadow(5px 9px 7px rgba(0,0,0,.55)) drop-shadow(1px 2px 2px rgba(0,0,0,.35));}
+
+/* Approved reference artwork regions, with live HTML text and controls. */
+.reference-art{background-image:url("../mockups/Blackbox%20Protocol_%20Evolving%20Worlds.png");background-repeat:no-repeat;background-color:#141518;width:100%}
+.hero-scene{aspect-ratio:810/390;background-size:144.320987654321% 327.94871794871796%;background-position:0% 9.448818897637794%}
+.hero-grid{grid-template-columns:1fr;gap:1rem}.hero-copy{text-align:center;padding:1rem}.hero-copy h1 img{width:min(100%,24rem);margin:auto}.hero-tagline{font-size:clamp(1rem,2vw,1.4rem);font-style:italic;margin-inline:auto}.hero-pillars{display:flex;justify-content:center;gap:1rem;margin:1rem 0;font-weight:700;text-transform:uppercase}.hero-pillars span+span{border-left:1px solid var(--accent);padding-left:1rem}
+.feature-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}.feature-tile,.era-tile{display:block;text-decoration:none;color:var(--ink);border:1px solid #df352b;background:linear-gradient(#202124,#090a0b);text-align:center;overflow:hidden}.feature-tile:hover,.era-tile:hover{border-color:#fff;box-shadow:0 0 12px #b91c1c}.feature-tile h2{font-size:1.15rem;text-transform:uppercase;margin:.6rem .3rem .2rem}.feature-tile p,.era-tile p{font-size:.9rem;margin:.4rem .65rem .8rem}
+.nav-art-0{aspect-ratio:207/137;background-size:564.7342995169082% 933.5766423357665%;background-position:2.598752598752599% 43.43257443082312%}
+.nav-art-1{aspect-ratio:207/137;background-size:564.7342995169082% 933.5766423357665%;background-position:27.33887733887734% 43.43257443082312%}
+.nav-art-2{aspect-ratio:207/137;background-size:564.7342995169082% 933.5766423357665%;background-position:50.72765072765073% 43.43257443082312%}
+.nav-art-3{aspect-ratio:207/137;background-size:564.7342995169082% 933.5766423357665%;background-position:73.70062370062371% 43.43257443082312%}
+.nav-art-4{aspect-ratio:207/137;background-size:564.7342995169082% 933.5766423357665%;background-position:97.1933471933472% 43.43257443082312%}
+.section-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:2px solid #c92d25;margin-bottom:1rem;gap:.5rem}.section-band h2{font-size:clamp(1.3rem,2.3vw,2rem);text-transform:uppercase;font-style:italic;margin:0}.section-band p{font-size:.85rem;margin:.3rem 0;text-transform:uppercase}.era-layout{display:grid;gap:1rem}.era-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem}.era-tile h3{font-style:italic;text-transform:uppercase;margin:.4rem}.era-tile strong{display:block;background:#831b19;font-size:.8rem;padding:.2rem}.era-footer{text-align:center;max-width:none;text-transform:uppercase;letter-spacing:.12em;border-block:1px solid #9f2923;padding:.35rem;font-size:.85rem}
+.era-art-0{aspect-ratio:250/83;background-size:467.6% 1540.9638554216867%;background-position:38.084874863982584% 67.05685618729098%}
+.era-art-1{aspect-ratio:239/83;background-size:489.1213389121339% 1540.9638554216867%;background-position:68.60215053763442% 67.05685618729098%}
+.era-art-2{aspect-ratio:240/83;background-size:487.08333333333337% 1540.9638554216867%;background-position:97.73950484391818% 67.05685618729098%}
+.featured-grid{display:grid;gap:1rem}.feature-product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1rem;border-top:1px solid #555;padding:1rem 0}.feature-product h2{text-transform:uppercase;font-style:italic;font-size:clamp(1.2rem,2.3vw,2rem)}.creator-art{aspect-ratio:305/220;background-size:383.27868852459017% 581.3636363636364%;background-position:67.70833333333334% 98.20585457979226%}.feature-product .hero-cover{width:min(100%,16rem)}
+@media(min-width:768px){.hero-grid{grid-template-columns:1.7fr 1fr}.featured-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.feature-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.era-layout{grid-template-columns:1fr 3fr;align-items:center}}
+@media(max-width:480px){.feature-product{grid-template-columns:1fr}.hero-pillars{font-size:.75rem;gap:.5rem}.hero-pillars span+span{padding-left:.5rem}}
