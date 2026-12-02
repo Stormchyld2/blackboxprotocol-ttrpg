@@ -66,6 +66,37 @@ jobs:
                       new=quote(out.as_posix())
                       if old in s: page.write_text(s.replace(old,new))
           PY
+      - name: Normalize retailer logo artwork
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re
+          page = Path('market/index.html')
+          html = page.read_text()
+          count = 0
+          def normalize(match):
+              global count
+              src = match.group(2)
+              path = Path(unquote(src.removeprefix('../')))
+              with Image.open(path) as source:
+                  im = source.convert('RGBA')
+                  bounds = im.getchannel('A').point(lambda a: 255 if a >= 24 else 0).getbbox()
+                  if not bounds:
+                      raise ValueError(f'Empty logo: {path}')
+                  im = im.crop(bounds)
+                  im.thumbnail((1000, 600), Image.Resampling.LANCZOS)
+                  out = Path('images/retailer-normalized') / f'logo-{count:02d}.png'
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  im.save(out)
+                  print(path, bounds, im.size)
+              count += 1
+              return match.group(1) + '../' + out.as_posix() + match.group(3)
+          html = re.sub(r'(<div class="retailer-art"[^>]*>\s*<img[^>]*?src=")([^"]+)(")', normalize, html)
+          assert count == 16, f'Expected 16 logos, got {count}'
+          page.write_text(html)
+          PY
       - name: Upload public website
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
