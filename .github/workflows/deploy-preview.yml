@@ -35,6 +35,9 @@ jobs:
           page.write_text(page.read_text().replace('images/Sunset%20City%20Watch_%20Three%20Heroes.png', quote(candidates[0].as_posix())))
           PY
           test -f 'images/Red Laser Light Streak.png'
+          if test -f images/blackbox-os.webp && test -f images/cindrix-market.webp && test -f images/dead-zone-suppliers.webp; then
+            sed -i 's/class="panel showcase"/class="panel showcase art-ready"/g' index.html
+          fi
       - name: Optimize deployed artwork
         run: |
           python -m pip install Pillow
