@@ -13,5 +13,5 @@
 @media(hover:none){.button:hover:not(:active):not(:focus-visible),button.menu-toggle:hover:not(:active):not(:focus-visible){animation:none;background:#e5382c}}
 
 /* Shared approved scratched steel surface; opaque hero and header remain unchanged. */
-main{background-color:#101114;background-image:linear-gradient(rgba(8,9,10,.24),rgba(8,9,10,.24)),url("../images/Grungy%20Scratched%20Steel%20Texture.webp");background-size:auto,1648px auto;background-position:center top;background-repeat:repeat}
+main{background-color:#101114;background-image:linear-gradient(rgba(16,17,20,.68),rgba(16,17,20,.68)),url("../images/Grungy%20Scratched%20Steel%20Texture.webp");background-size:auto,1648px auto;background-position:center top;background-repeat:repeat}
 main>.hero{background-color:#08090a}
