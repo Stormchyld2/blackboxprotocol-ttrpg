@@ -19,7 +19,7 @@ for f in sorted(inbox.glob('*.json')):
     if sheet.parent!=inbox or not sheet.is_file(): raise ValueError(f'{f}: missing or invalid sheet')
     with Image.open(sheet) as im:
         w,h=im.size
-        if min(w,h)<1800 or abs(w/h-1)>0.03: raise ValueError(f'{sheet}: expected square sheet at least 1800px')
+        if min(w,h)<1200 or abs(w/h-1)>0.03: raise ValueError(f'{sheet}: expected square sheet at least 1200px')
     for i,sku in enumerate(skus):
         if sku is None: continue
         if sku not in items or not re.fullmatch(r'[A-Za-z0-9_-]+',sku) or sku in seen: raise ValueError(f'Invalid or repeated SKU: {sku}')
