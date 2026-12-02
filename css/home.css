@@ -133,3 +133,11 @@ main .button::after{content:"";position:absolute;inset:0;width:35%;pointer-event
 @keyframes home-section-arrive{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .home-section-arrive{animation:home-section-arrive .65s ease-out both}
 @media(prefers-reduced-motion:reduce){.hero>.hero-grid>.hero-scene>img,.home-section-arrive,main .button:hover::after{animation:none}.feature-tile,.feature-tile .nav-art,main .showcase.art-ready,main .showcase.art-ready::before{transition:none}.feature-tile:hover .nav-art{transform:none}}
+
+/* Continuous perimeter flare, confined to the three showcase card borders. */
+@property --showcase-flare-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+main .showcase::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:3;pointer-events:none;background:conic-gradient(from var(--showcase-flare-angle),transparent 0deg,transparent 305deg,#a20b08 323deg,#ff3828 342deg,#fff2e5 352deg,#ff3828 356deg,transparent 360deg);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;animation:showcase-perimeter-flare 8s linear infinite}
+main .showcase:nth-child(2)::after{animation-delay:-2.67s}
+main .showcase:nth-child(3)::after{animation-delay:-5.33s}
+@keyframes showcase-perimeter-flare{to{--showcase-flare-angle:360deg}}
+@media(prefers-reduced-motion:reduce){main .showcase::after{animation:none;--showcase-flare-angle:90deg}}
