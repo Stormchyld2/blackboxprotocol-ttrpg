@@ -28,3 +28,13 @@
 .retailer-info span:last-child::before{position:absolute;top:50%;left:50%;margin:0;width:8px;height:8px;transform:translate(-65%,-50%) rotate(45deg);transform-origin:center;}
 
 .directory-search{position:relative;display:block;width:min(100%,28rem)}.directory-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#aeb5bf;pointer-events:none}.directory-search input{display:block;width:100%;box-sizing:border-box;padding-left:42px;margin:0;min-height:44px}
+
+/* Mockup-inspired commercial feature strip. */
+.directory-features{gap:0;background:linear-gradient(180deg,#101113,#070809);border-block:1px solid #b91c1c;padding:10px 0;box-shadow:0 4px 14px #0005}
+.directory-feature{display:flex;align-items:center;justify-content:center;gap:20px;padding:4px clamp(12px,2vw,28px);min-width:0}
+.directory-feature+.directory-feature{border-left:1px solid #a51b22}
+.directory-feature svg{width:44px;height:44px;flex:0 0 44px;color:#c9222c}
+.directory-feature strong{display:block;font-size:.9rem;line-height:1.2;letter-spacing:.08em}
+.directory-feature p{font-size:.85rem;line-height:1.35;margin:5px 0 0;max-width:25ch}
+@media(max-width:760px){.directory-feature{gap:10px;padding:8px}.directory-feature svg{width:30px;height:30px;flex-basis:30px}}
+@media(max-width:520px){.directory-feature{justify-content:flex-start;padding:12px 18px}.directory-feature+.directory-feature{border-left:0;border-top:1px solid #a51b22}.directory-feature p{max-width:none}}
