@@ -118,3 +118,18 @@ main .era-footer{display:flex;align-items:center;justify-content:center;flex-wra
 
 /* Slightly larger upper era banner, preserving the animated bevel. */
 @media(min-width:768px){.section-band .era-banner{min-height:34px;padding:7px 28px;font-size:clamp(12px,.95vw,15px)}}
+
+/* Cinematic motion and softer hero edge; preserve the original image framing. */
+@media(min-width:768px){.hero>.hero-grid>.hero-scene{overflow:hidden;mask-image:linear-gradient(90deg,#000 0%,#000 76%,rgba(0,0,0,.85) 84%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 76%,rgba(0,0,0,.85) 84%,transparent 100%)}.hero>.hero-grid>.hero-scene>img{mask-image:none;-webkit-mask-image:none;transform-origin:45% 55%;animation:hero-cinematic-breathe 30s ease-in-out infinite}}
+@keyframes hero-cinematic-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.feature-tile{transition:border-color .3s,box-shadow .3s}
+.feature-tile .nav-art{transition:transform .6s ease,filter .4s ease}
+main .showcase.art-ready{transition:box-shadow .4s,border-color .4s}
+main .showcase.art-ready::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent 55%);transition:opacity .5s}
+main .button{position:relative;overflow:hidden}
+main .button::after{content:"";position:absolute;inset:0;width:35%;pointer-events:none;background:linear-gradient(110deg,transparent,rgba(255,180,160,.22),transparent);transform:translateX(-150%) skewX(-20deg)}
+@media(hover:hover) and (pointer:fine){.feature-tile:hover{border-color:#ff5145;box-shadow:0 0 12px #b91c1c66}.feature-tile:hover .nav-art{transform:scale(1.035);filter:brightness(1.08)}main .showcase.art-ready:hover::before{opacity:0}main .showcase.art-ready:hover{border-color:#ff5145;box-shadow:0 0 10px #b91c1c44}main .button:hover::after{animation:button-light-sweep .65s ease-out}}
+@keyframes button-light-sweep{from{transform:translateX(-150%) skewX(-20deg)}to{transform:translateX(400%) skewX(-20deg)}}
+@keyframes home-section-arrive{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.home-section-arrive{animation:home-section-arrive .65s ease-out both}
+@media(prefers-reduced-motion:reduce){.hero>.hero-grid>.hero-scene>img,.home-section-arrive,main .button:hover::after{animation:none}.feature-tile,.feature-tile .nav-art,main .showcase.art-ready,main .showcase.art-ready::before{transition:none}.feature-tile:hover .nav-art{transform:none}}
