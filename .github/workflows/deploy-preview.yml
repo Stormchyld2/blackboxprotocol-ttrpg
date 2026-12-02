@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           from urllib.parse import quote
           revision=subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
-          for page in Path('.').glob('*.html'):
+          for page in list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')):
               s=page.read_text().replace('css/home.css"',f'css/home.css?v={revision}"').replace('css/site.css"',f'css/site.css?v={revision}"').replace('css/layout.css"',f'css/layout.css?v={revision}"').replace('js/site.js"',f'js/site.js?v={revision}"')
               page.write_text(s.replace('</head>',f'<meta name="blackbox-revision" content="{revision}"></head>'))
           for folder in ('images','mockups'):
@@ -60,7 +60,7 @@ jobs:
                       im.thumbnail((1400,1400))
                       out=p.with_suffix('.webp')
                       im.save(out,'WEBP',quality=85)
-                  for page in Path('.').glob('*.html'):
+                  for page in list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')):
                       s=page.read_text()
                       old=quote(p.as_posix())
                       new=quote(out.as_posix())
@@ -75,7 +75,7 @@ jobs:
           python - <<'PY'
           import ftplib, ssl, os, pathlib, io
           root = pathlib.Path('.')
-          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html','market/index.html')]
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html','market/index.html','market/store.html')]
           assert all(p.is_file() for p in pages), 'Missing website pages'
           files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
           with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
@@ -204,3 +204,5 @@ jobs:
 # Deploy revised decade-plus Dead Zone trade inventories.
 
 # Deploy supplier heading clearance below navigation.
+
+# Deploy retailer directory and shared retailer routes.
