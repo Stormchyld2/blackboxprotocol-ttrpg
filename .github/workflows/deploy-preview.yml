@@ -46,7 +46,7 @@ jobs:
           python - <<'PY'
           import ftplib, ssl, os, pathlib, io
           root = pathlib.Path('.')
-          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html')]
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html')]
           assert all(p.is_file() for p in pages), 'Missing website pages'
           files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
           with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
