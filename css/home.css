@@ -104,3 +104,9 @@ main .era-footer{display:flex;align-items:center;justify-content:center;flex-wra
 .era-footer span{display:inline-flex;align-items:center;gap:clamp(8px,1.2vw,20px)}
 .era-footer span+span::before{content:"";width:9px;height:9px;background:#f21c13;flex:none;box-shadow:0 0 5px #a60000}
 @media(max-width:480px){main .era-footer{letter-spacing:.12em;gap:6px;padding:6px 8px}.era-footer span{gap:6px}}
+
+/* Continuous traveling highlight along the beveled banner edges. */
+.section-band .era-banner{position:relative;isolation:isolate}
+.section-band .era-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#ff3928 30%,#fff5e8 50%,#ff3928 70%,transparent) 0 0/100% 2px no-repeat,linear-gradient(90deg,transparent,#ff3928 30%,#fff5e8 50%,#ff3928 70%,transparent) 0 100%/100% 2px no-repeat;width:24%;filter:drop-shadow(0 0 4px #ff3322);animation:era-banner-flare 4s linear infinite}
+@keyframes era-banner-flare{0%{transform:translateX(-110%)}100%{transform:translateX(530%)}}
+@media(prefers-reduced-motion:reduce){.section-band .era-banner::after{animation:none;transform:translateX(160%)}}
