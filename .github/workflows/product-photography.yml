@@ -1,6 +1,11 @@
 name: Import Product Photography
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'images/product-sheets/*.png'
+      - '.github/workflows/product-photography.yml'
 permissions:
   contents: write
 concurrency:
@@ -15,7 +20,7 @@ jobs:
           ref: website-block-3
       - name: Retrieve uploaded sheets from main
         run: |
-          git fetch origin main
+          git fetch origin main:refs/remotes/origin/main
           if git cat-file -e origin/main:images/product-sheets; then
             git restore --source=origin/main --worktree -- images/product-sheets
           fi
