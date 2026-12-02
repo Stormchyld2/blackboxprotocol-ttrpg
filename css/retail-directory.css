@@ -26,3 +26,5 @@
 /* Remove the original glyph from grid layout and anchor the chevron to the circle center. */
 .retailer-info span:last-child{display:block;position:relative;line-height:0;font-size:0;overflow:hidden}
 .retailer-info span:last-child::before{position:absolute;top:50%;left:50%;margin:0;width:8px;height:8px;transform:translate(-65%,-50%) rotate(45deg);transform-origin:center;}
+
+.directory-search{position:relative;display:block;width:min(100%,28rem)}.directory-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#aeb5bf;pointer-events:none}.directory-search input{display:block;width:100%;box-sizing:border-box;padding-left:42px;margin:0;min-height:44px}
