@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy-preview.yml']
+    paths: ['.github/workflows/deploy-preview.yml', 'images/**']
 permissions:
   contents: read
 concurrency:
@@ -111,3 +111,5 @@ jobs:
 # Preview refresh: oversized era connectors.
 
 # Preview refresh: hero flare and era ribbon.
+
+# Refresh full hero feathering.
