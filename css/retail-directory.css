@@ -72,3 +72,7 @@
 /* Center every retailer logo within its artwork panel on both axes. */
 .retailer-art{display:grid;place-items:center}
 .retailer-art img{justify-self:center;align-self:center;object-position:center center;transform-origin:center center}
+
+/* Normalized artwork uses a single centered, bounded layout. */
+.retailer-card .retailer-art{padding:12px;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.retailer-card .retailer-art img{position:absolute;inset:0;margin:auto;width:88%;height:84%;max-width:88%;max-height:84%;object-fit:contain;object-position:center;transform:none}
