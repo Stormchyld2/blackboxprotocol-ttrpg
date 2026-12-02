@@ -14,3 +14,11 @@
 .retailer-card:hover,.retailer-card:focus-visible{border-color:var(--store-glow);box-shadow:0 7px 20px #0009,0 0 12px color-mix(in srgb,var(--store-glow) 35%,transparent);transform:translateY(-3px)}
 .retailer-card:hover .retailer-art::after,.retailer-card:focus-visible .retailer-art::after{transform:translateX(120%)}
 @media(prefers-reduced-motion:reduce){.retailer-card,.retailer-art::after{transition:none}.retailer-card:hover,.retailer-card:focus-visible{transform:none}.retailer-art::after{display:none}}
+
+/* One-way sweep on entry only; reset instantly on exit. */
+.retailer-art::after{transition:none;transform:translateX(-120%)}
+.retailer-card:hover .retailer-art::after,.retailer-card:focus-visible .retailer-art::after{transition:transform .65s;transform:translateX(120%)}
+/* Draw a geometric chevron rather than relying on font glyph alignment. */
+.retailer-info span:last-child{position:relative;box-sizing:border-box;width:27px;height:27px;padding:0;font-size:0;display:grid;place-items:center}
+.retailer-info span:last-child::before{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-1.5px) rotate(45deg);box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.retailer-card:hover .retailer-art::after,.retailer-card:focus-visible .retailer-art::after{transition:none}}
