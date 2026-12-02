@@ -38,3 +38,25 @@
 .directory-feature p{font-size:.85rem;line-height:1.35;margin:5px 0 0;max-width:25ch}
 @media(max-width:760px){.directory-feature{gap:10px;padding:8px}.directory-feature svg{width:30px;height:30px;flex-basis:30px}}
 @media(max-width:520px){.directory-feature{justify-content:flex-start;padding:12px 18px}.directory-feature+.directory-feature{border-left:0;border-top:1px solid #a51b22}.directory-feature p{max-width:none}}
+
+/* Retailer-specific photographic backgrounds, independent of filtering and order. */
+.retailer-card[href="store.html?retailer=cindrix-market"]{--store-photo:url('../images/Modern%20Warehouse%20Aisle%20with%20Pallets-1.png')}
+.retailer-card[href="store.html?retailer=ironfield-supply"]{--store-photo:url('../images/Dimly%20Lit%20Industrial%20Workshop-2.png')}
+.retailer-card[href="store.html?retailer=sentinel-supply-co"]{--store-photo:url('../images/Tactical%20Gear%20Showroom%20Interior-3.png')}
+.retailer-card[href="store.html?retailer=blackgate-armory"]{--store-photo:url('../images/Modern%20Armory%20Gear%20Showroom-4.png')}
+.retailer-card[href="store.html?retailer=circuitpoint"]{--store-photo:url('../images/Cinematic%20Blue-Lit%20Electronics%20Showroom-5.png')}
+.retailer-card[href="store.html?retailer=harvest-homestead"]{--store-photo:url('../images/Sunlit%20Rustic%20Farm%20Supply%20Store-6.png')}
+.retailer-card[href="store.html?retailer=ridgeline-outfitters"]{--store-photo:url('../images/Sunlit%20Mountain%20River%20Wilderness-1.png')}
+.retailer-card[href="store.html?retailer=vitalis-medical-supply"]{--store-photo:url('../images/Organized%20Medical%20Supply%20Room-2.png')}
+.retailer-card[href="store.html?retailer=redline-auto-parts"]{--store-photo:url('../images/Cinematic%20Red-and-Gray%20Automotive%20Workshop-3.png')}
+.retailer-card[href="store.html?retailer=freshfield-market"]{--store-photo:url('../images/Vibrant%20Modern%20Grocery%20Produce%20Section-4.png')}
+.retailer-card[href="store.html?retailer=haven-home"]{--store-photo:url('../images/Warm%20Modern%20Furniture%20Showroom-5.png')}
+.retailer-card[href="store.html?retailer=stride-athletics"]{--store-photo:url('../images/Modern%20Industrial%20Gym%20Interior-6.png')}
+.retailer-card[href="store.html?retailer=officepoint"]{--store-photo:url('../images/Sleek%20Sunlit%20Corporate%20Office%20Interior-1.png')}
+.retailer-card[href="store.html?retailer=gridline-energy"]{--store-photo:url('../images/Solar%20Panels%20Across%20Mountainous%20Fields-2.png')}
+.retailer-card[href="store.html?retailer=motorway-direct"]{--store-photo:url('../images/Modern%20Showroom%20Vehicle%20Lineup-3.png')}
+.retailer-card[href="store.html?retailer=meridian-foodservice-supply"]{--store-photo:url('../images/Cinematic%20Stainless%20Commercial%20Kitchen-4.png')}
+.retailer-art{background-image:linear-gradient(90deg,#050608 0%,rgba(5,6,8,.94) 18%,rgba(5,6,8,.72) 42%,rgba(5,6,8,.28) 75%,rgba(5,6,8,.12) 100%),var(--store-photo);background-size:cover;background-position:center,right center;background-repeat:no-repeat}
+.retailer-art img{justify-self:start;width:82%;filter:drop-shadow(0 2px 3px #000b)}
+/* Dark-lettered marks need a localized neutral halo for legibility. */
+.retailer-card:is([href$="=cindrix-market"],[href$="=ironfield-supply"],[href$="=officepoint"]) .retailer-art img{filter:drop-shadow(0 0 3px #c4c9d2) drop-shadow(0 0 8px #aeb6c2)}
