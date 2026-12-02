@@ -148,3 +148,12 @@ main .showcase:nth-child(3)::after{animation-delay:-5.33s}
 @media(hover:hover) and (pointer:fine){.era-tile:hover::before{animation:era-tile-light-sweep .65s ease-out}}
 @keyframes era-tile-light-sweep{0%{background-position:150% 0;opacity:1}90%{opacity:1}100%{background-position:-50% 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.era-tile:hover::before{animation:none}}
+
+/* Feather only the skyline beyond the rightmost character; match the hero background. */
+@media(min-width:768px){
+.hero>.hero-grid>.hero-scene{mask-image:none;-webkit-mask-image:none;position:relative}
+.hero>.hero-grid>.hero-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0%,transparent 91%,rgba(8,9,10,.12) 93%,rgba(8,9,10,.55) 96%,#08090a 100%);z-index:1}
+.hero>.hero-grid>.hero-scene>img{animation:none;transform:none}
+.hero>.hero-grid>.hero-copy{min-width:0;box-sizing:border-box;padding-inline:clamp(16px,2vw,36px)}
+.hero-copy .hero-tagline{max-width:100%;overflow-wrap:break-word}
+}
