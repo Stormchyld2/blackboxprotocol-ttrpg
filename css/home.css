@@ -157,3 +157,9 @@ main .showcase:nth-child(3)::after{animation-delay:-5.33s}
 .hero>.hero-grid>.hero-copy{min-width:0;box-sizing:border-box;padding-inline:clamp(16px,2vw,36px)}
 .hero-copy .hero-tagline{max-width:100%;overflow-wrap:break-word}
 }
+
+/* Keep arrows above adjacent cards and separate featured products. */
+@media(min-width:1100px){.era-tile{isolation:auto}.era-tile:not(:last-child)::after{z-index:10}}
+.featured-grid{position:relative}
+@media(min-width:768px){.featured-grid::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;transform:translateX(-50%);background:linear-gradient(transparent,#b91c1c 15%,#ff4535 50%,#b91c1c 85%,transparent);pointer-events:none}}
+@media(max-width:767px){.feature-product+.feature-product{border-top-color:#b91c1c}}
