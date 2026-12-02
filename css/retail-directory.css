@@ -60,3 +60,11 @@
 .retailer-art img{justify-self:start;width:82%;filter:drop-shadow(0 2px 3px #000b)}
 /* Dark-lettered marks need a localized neutral halo for legibility. */
 .retailer-card:is([href$="=cindrix-market"],[href$="=ironfield-supply"],[href$="=officepoint"]) .retailer-art img{filter:drop-shadow(0 0 3px #c4c9d2) drop-shadow(0 0 8px #aeb6c2)}
+
+/* Balance visible logo artwork against the original retailer emblems. */
+.retailer-art{background-image:linear-gradient(90deg,#050608 0%,rgba(5,6,8,.98) 28%,rgba(5,6,8,.90) 50%,rgba(5,6,8,.55) 76%,rgba(5,6,8,.12) 100%),var(--store-photo)}
+.retailer-art img{width:94%;height:100%;object-fit:contain;object-position:left center}
+.retailer-card:is([href$="=blackgate-armory"],[href$="=vitalis-medical-supply"],[href$="=redline-auto-parts"],[href$="=freshfield-market"],[href$="=haven-home"],[href$="=stride-athletics"],[href$="=officepoint"],[href$="=gridline-energy"],[href$="=motorway-direct"],[href$="=meridian-foodservice-supply"]) .retailer-art{padding:7px}
+.retailer-card:is([href$="=blackgate-armory"],[href$="=vitalis-medical-supply"],[href$="=redline-auto-parts"],[href$="=freshfield-market"],[href$="=haven-home"],[href$="=stride-athletics"],[href$="=officepoint"],[href$="=gridline-energy"],[href$="=motorway-direct"],[href$="=meridian-foodservice-supply"]) .retailer-art img{width:100%;object-position:center;transform:scale(1.08)}
+.retailer-card:is([href$="=blackgate-armory"],[href$="=vitalis-medical-supply"]) .retailer-art img{transform:scale(1.15)}
+.retailer-card:is([href$="=harvest-homestead"],[href$="=ridgeline-outfitters"],[href$="=sentinel-supply-co"]) .retailer-art img{width:82%;object-position:center}
