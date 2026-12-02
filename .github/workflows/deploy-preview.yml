@@ -192,3 +192,5 @@ jobs:
 # Refresh supplier scene caches and emblem sizing.
 
 # Deploy supplier mockup proportions.
+
+# Deploy refreshed supplier emblems and remove temporary clipping.
