@@ -54,6 +54,8 @@ jobs:
           for folder in ('images','mockups'):
               for p in Path(folder).rglob('*.png'):
                   if p.name == 'favicon.png': continue
+                  # Preserve independently supplied WebP artwork and PNG logos sharing a stem.
+                  if p.with_suffix('.webp').exists(): continue
                   with Image.open(p) as im:
                       im.thumbnail((1400,1400))
                       out=p.with_suffix('.webp')
@@ -184,3 +186,5 @@ jobs:
 # Deploy illustrated supplier cards.
 
 # Deploy off-white supplier borders and simplified buttons.
+
+# Preserve supplier scenes separately from logos.
