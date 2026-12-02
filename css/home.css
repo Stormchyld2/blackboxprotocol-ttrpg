@@ -55,3 +55,6 @@ main .section{padding-block:clamp(1.25rem,2.5vw,2.5rem)}.hero-cover{width:min(10
 .hero-copy .hero-tagline{font-size:clamp(14px,1.35vw,22px);line-height:1.3}
 .hero-copy .hero-pillars{font-size:clamp(10px,.85vw,15px);gap:.5rem;flex-wrap:wrap}
 }
+
+/* Preserve approved trio framing; reserve a separate copy column. */
+@media(min-width:768px){.hero>.hero-grid.container{height:auto;min-height:0;grid-template-columns:minmax(0,70fr) minmax(0,30fr);align-items:center}.hero>.hero-grid>.hero-scene{position:relative;inset:auto;grid-column:1;grid-row:1;width:100%;height:auto;align-self:end}.hero>.hero-grid>.hero-scene>img{width:100%;height:auto;object-fit:contain;mask-image:linear-gradient(90deg,#000 0%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 91%,transparent 100%)}.hero>.hero-grid>.hero-copy{grid-row:1;padding:12px;gap:8px}.hero-copy .hero-flare{mix-blend-mode:screen;max-width:100%}}
