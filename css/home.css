@@ -141,3 +141,10 @@ main .showcase:nth-child(2)::after{animation-delay:-2.67s}
 main .showcase:nth-child(3)::after{animation-delay:-5.33s}
 @keyframes showcase-perimeter-flare{to{--showcase-flare-angle:360deg}}
 @media(prefers-reduced-motion:reduce){main .showcase::after{animation:none;--showcase-flare-angle:90deg}}
+
+/* Era tile hover sweep, matching the existing button highlight. */
+.era-tile{isolation:isolate}
+.era-tile::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,180,160,.22) 50%,transparent 65%);background-size:300% 100%;background-position:150% 0;background-repeat:no-repeat;opacity:0}
+@media(hover:hover) and (pointer:fine){.era-tile:hover::before{animation:era-tile-light-sweep .65s ease-out}}
+@keyframes era-tile-light-sweep{0%{background-position:150% 0;opacity:1}90%{opacity:1}100%{background-position:-50% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.era-tile:hover::before{animation:none}}
