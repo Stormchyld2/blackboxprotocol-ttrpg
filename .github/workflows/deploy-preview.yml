@@ -178,3 +178,5 @@ jobs:
 # Deploy expanded supplier directory.
 
 # Deploy supplier inventory modal and graphical heading.
+
+# Restore text-only supplier headings.
