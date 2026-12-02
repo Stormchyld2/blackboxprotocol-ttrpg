@@ -92,3 +92,9 @@ main .showcase > div:last-child > .button{margin-top:auto;flex-shrink:0;min-heig
 /* Seamless hero flare: transparent CSS light, no opaque image rectangle. */
 .hero-copy .hero-flare{display:none}
 .hero-copy h1::after{display:block;content:"";width:94%;height:18px;margin:8px auto 0;background:radial-gradient(ellipse 9% 23% at center,#fff 0%,#ffddd4 25%,#ff432c 55%,transparent 100%),radial-gradient(ellipse 48% 8% at center,#fff1e8 0%,#ff3020 28%,#c00000 60%,transparent 100%),radial-gradient(ellipse 49% 42% at center,rgba(255,35,12,.65),rgba(190,0,0,.22) 48%,transparent 100%);filter:none;pointer-events:none}
+
+/* Three connected games: narrow beveled red metal banner. */
+.section-band .era-banner{display:flex;align-items:center;justify-content:center;gap:clamp(6px,.7vw,12px);padding:5px 24px;min-height:26px;font-size:clamp(10px,.8vw,13px);line-height:1.15;font-weight:700;white-space:nowrap;clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);background:linear-gradient(180deg,#ff4a3a 0%,#a5110b 8%,#450b09 19%,#1c1111 43%,#281010 67%,#8b100b 91%,#ff4938 100%);box-shadow:inset 0 1px #ff8c7d,inset 0 -1px #ff4938;text-shadow:0 1px 2px #000}
+.era-banner span{display:flex;align-items:center;gap:clamp(6px,.7vw,12px)}
+.era-banner span+span::before{content:"";width:9px;height:9px;flex:none;background:#f21c13;box-shadow:0 0 5px #a60000}
+@media(max-width:480px){.section-band .era-banner{white-space:normal;flex-wrap:wrap;gap:5px;padding-inline:18px;font-size:10px}}
