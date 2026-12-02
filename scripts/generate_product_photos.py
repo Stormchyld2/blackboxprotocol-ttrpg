@@ -14,12 +14,12 @@ seen=set()
 for f in sorted(inbox.glob('*.json')):
     spec=json.loads(f.read_text())
     skus=spec['skus']
-    if len(skus)!=9: raise ValueError(f'{f}: expected nine row-major cells')
+    if len(skus)!=36: raise ValueError(f'{f}: expected 36 row-major cells')
     sheet=inbox/spec['image']
     if sheet.parent!=inbox or not sheet.is_file(): raise ValueError(f'{f}: missing or invalid sheet')
     with Image.open(sheet) as im:
         w,h=im.size
-        if min(w,h)<900 or abs(w/h-1)>0.03: raise ValueError(f'{sheet}: expected square sheet at least 900px')
+        if min(w,h)<1800 or abs(w/h-1)>0.03: raise ValueError(f'{sheet}: expected square sheet at least 1800px')
     for i,sku in enumerate(skus):
         if sku is None: continue
         if sku not in items or not re.fullmatch(r'[A-Za-z0-9_-]+',sku) or sku in seen: raise ValueError(f'Invalid or repeated SKU: {sku}')
@@ -31,8 +31,8 @@ for sheet,i,sku in plans:
     if target.exists(): continue
     with Image.open(sheet) as im:
         w,h=im.size
-        x,y=i%3,i//3
-        crop=im.crop((round(x*w/3),round(y*h/3),round((x+1)*w/3),round((y+1)*h/3))).convert('RGB')
+        x,y=i%6,i//6
+        crop=im.crop((round(x*w/6),round(y*h/6),round((x+1)*w/6),round((y+1)*h/6))).convert('RGB')
         crop.thumbnail((768,768),Image.Resampling.LANCZOS)
         crop.save(target,'WEBP',quality=88)
     print('Imported',sku)
