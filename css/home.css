@@ -163,3 +163,6 @@ main .showcase:nth-child(3)::after{animation-delay:-5.33s}
 .featured-grid{position:relative}
 @media(min-width:768px){.featured-grid::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;transform:translateX(-50%);background:linear-gradient(transparent,#b91c1c 15%,#ff4535 50%,#b91c1c 85%,transparent);pointer-events:none}}
 @media(max-width:767px){.feature-product+.feature-product{border-top-color:#b91c1c}}
+
+/* Smooth alpha feather into the actual hero background, without a painted edge. */
+@media(min-width:768px){.hero>.hero-grid>.hero-scene{background:none;mask-image:linear-gradient(90deg,#000 0%,#000 90%,rgba(0,0,0,.96) 91%,rgba(0,0,0,.82) 93%,rgba(0,0,0,.5) 95%,rgba(0,0,0,.18) 97%,rgba(0,0,0,.035) 99%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 90%,rgba(0,0,0,.96) 91%,rgba(0,0,0,.82) 93%,rgba(0,0,0,.5) 95%,rgba(0,0,0,.18) 97%,rgba(0,0,0,.035) 99%,transparent 100%)}.hero>.hero-grid>.hero-scene::after{content:none}.hero>.hero-grid>.hero-scene>img{mask-image:none;-webkit-mask-image:none}}
