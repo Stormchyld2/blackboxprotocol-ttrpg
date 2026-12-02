@@ -49,7 +49,7 @@ jobs:
           from urllib.parse import quote
           revision=subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
           for page in Path('.').glob('*.html'):
-              s=page.read_text().replace('css/home.css"',f'css/home.css?v={revision}"').replace('css/site.css"',f'css/site.css?v={revision}"').replace('css/layout.css"',f'css/layout.css?v={revision}"')
+              s=page.read_text().replace('css/home.css"',f'css/home.css?v={revision}"').replace('css/site.css"',f'css/site.css?v={revision}"').replace('css/layout.css"',f'css/layout.css?v={revision}"').replace('js/site.js"',f'js/site.js?v={revision}"')
               page.write_text(s.replace('</head>',f'<meta name="blackbox-revision" content="{revision}"></head>'))
           for folder in ('images','mockups'):
               for p in Path(folder).rglob('*.png'):
