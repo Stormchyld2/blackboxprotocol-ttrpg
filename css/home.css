@@ -110,3 +110,8 @@ main .era-footer{display:flex;align-items:center;justify-content:center;flex-wra
 .section-band .era-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#ff3928 30%,#fff5e8 50%,#ff3928 70%,transparent) 0 0/100% 2px no-repeat,linear-gradient(90deg,transparent,#ff3928 30%,#fff5e8 50%,#ff3928 70%,transparent) 0 100%/100% 2px no-repeat;width:24%;filter:drop-shadow(0 0 4px #ff3322);animation:era-banner-flare 4s linear infinite}
 @keyframes era-banner-flare{0%{transform:translateX(-110%)}100%{transform:translateX(530%)}}
 @media(prefers-reduced-motion:reduce){.section-band .era-banner::after{animation:none;transform:translateX(160%)}}
+
+/* Slow breathing glow on the era transition arrows. */
+@media(min-width:1100px){.era-tile:not(:last-child)::after{animation:era-arrow-breathe 4s ease-in-out infinite}}
+@keyframes era-arrow-breathe{0%,100%{color:#e5b8b3;text-shadow:0 0 3px #b52a20,0 0 6px #a00}50%{color:#fff;text-shadow:0 0 4px #fff,0 0 10px #ff3930,0 0 20px #f00000}}
+@media(prefers-reduced-motion:reduce){.era-tile:not(:last-child)::after{animation:none}}
