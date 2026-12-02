@@ -76,3 +76,6 @@
 /* Normalized artwork uses a single centered, bounded layout. */
 .retailer-card .retailer-art{padding:12px;grid-template: minmax(0,1fr) / minmax(0,1fr)}
 .retailer-card .retailer-art img{position:absolute;inset:0;margin:auto;width:88%;height:84%;max-width:88%;max-height:84%;object-fit:contain;object-position:center;transform:none}
+
+/* Match Blackgate and Vitalis to Sentinel's visible width, retaining centered artwork. */
+.retailer-card:is([href$="=blackgate-armory"],[href$="=vitalis-medical-supply"]) .retailer-art img{width:80%;max-width:80%;height:84%;transform:none;margin:auto;object-position:center}
