@@ -22,3 +22,7 @@
 .retailer-info span:last-child{position:relative;box-sizing:border-box;width:27px;height:27px;padding:0;font-size:0;display:grid;place-items:center}
 .retailer-info span:last-child::before{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-1.5px) rotate(45deg);box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){.retailer-card:hover .retailer-art::after,.retailer-card:focus-visible .retailer-art::after{transition:none}}
+
+/* Remove the original glyph from grid layout and anchor the chevron to the circle center. */
+.retailer-info span:last-child{display:block;position:relative;line-height:0;font-size:0;overflow:hidden}
+.retailer-info span:last-child::before{position:absolute;top:50%;left:50%;margin:0;width:8px;height:8px;transform:translate(-65%,-50%) rotate(45deg);transform-origin:center;}
