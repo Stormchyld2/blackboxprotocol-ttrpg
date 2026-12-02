@@ -77,3 +77,5 @@ jobs:
           assert 'blackbox protocol' in html and 'signal lost' in html and 'dead zone' in html, 'Expected homepage content missing'
           print('Public homepage content verified')
           PY
+
+# Preview refresh: homepage handbook cover shadows.
