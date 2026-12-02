@@ -17,6 +17,16 @@ jobs:
         with:
           ref: website-block-3
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: uploaded-assets
+          persist-credentials: false
+      - name: Include approved artwork uploaded to main
+        run: |
+          cp -an uploaded-assets/images/. images/
+          test -f 'images/Sunset City Watch_ Three Heroes.png'
+          test -f 'images/Red Laser Light Streak.png'
       - name: Optimize deployed artwork
         run: |
           python -m pip install Pillow
