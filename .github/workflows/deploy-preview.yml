@@ -190,3 +190,5 @@ jobs:
 # Preserve supplier scenes separately from logos.
 
 # Refresh supplier scene caches and emblem sizing.
+
+# Deploy supplier mockup proportions.
