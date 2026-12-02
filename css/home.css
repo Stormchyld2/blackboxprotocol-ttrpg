@@ -98,3 +98,9 @@ main .showcase > div:last-child > .button{margin-top:auto;flex-shrink:0;min-heig
 .era-banner span{display:flex;align-items:center;gap:clamp(6px,.7vw,12px)}
 .era-banner span+span::before{content:"";width:9px;height:9px;flex:none;background:#f21c13;box-shadow:0 0 5px #a60000}
 @media(max-width:480px){.section-band .era-banner{white-space:normal;flex-wrap:wrap;gap:5px;padding-inline:18px;font-size:10px}}
+
+/* Lower era strip: tapered metallic red glow and spaced italic type. */
+main .era-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(8px,1.2vw,20px);border:0;max-width:none;padding:5px 12px;min-height:26px;font-size:clamp(10px,.85vw,14px);font-style:italic;font-weight:600;line-height:1.2;letter-spacing:.22em;background:linear-gradient(90deg, #111214 0%,transparent 22%,transparent 78%,#111214 100%),linear-gradient(180deg,#9e3930 0%,#351514 7%,#171314 42%,#241212 68%,#a92a20 95%,#ef5543 100%);text-shadow:0 1px 2px #000}
+.era-footer span{display:inline-flex;align-items:center;gap:clamp(8px,1.2vw,20px)}
+.era-footer span+span::before{content:"";width:9px;height:9px;background:#f21c13;flex:none;box-shadow:0 0 5px #a60000}
+@media(max-width:480px){main .era-footer{letter-spacing:.12em;gap:6px;padding:6px 8px}.era-footer span{gap:6px}}
