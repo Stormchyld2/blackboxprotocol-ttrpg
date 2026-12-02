@@ -1,55 +1,35 @@
-name: Generate Product Photography
+name: Import Product Photography
 on:
   workflow_dispatch:
-    inputs:
-      limit:
-        description: Maximum API requests (1–25)
-        default: '5'
-        type: string
-      retailer:
-        description: Exact retailer name (optional)
-        type: string
-      sku:
-        description: Exact SKU (optional)
-        type: string
-      dry_run:
-        description: Preview selection without API charges
-        type: boolean
-        default: true
 permissions:
   contents: write
 concurrency:
   group: product-photography
   cancel-in-progress: false
 jobs:
-  generate:
+  import:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: website-block-3
+      - name: Retrieve uploaded sheets from main
+        run: |
+          git fetch origin main
+          if git cat-file -e origin/main:images/product-sheets; then
+            git restore --source=origin/main --worktree -- images/product-sheets
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow==11.3.0
-      - name: Generate or preview batch
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          LIMIT: ${{ inputs.limit }}
-          RETAILER: ${{ inputs.retailer }}
-          SKU: ${{ inputs.sku }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: python scripts/generate_product_photos.py
-      - name: Commit generated assets for review
-        if: ${{ !inputs.dry_run && always() }}
+      - run: python scripts/generate_product_photos.py
+      - name: Publish review branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if test -d images/products; then
-            git add images/products
-            if ! git diff --cached --quiet; then
-              git commit -m "Generate product photography batch"
-              git push origin HEAD:refs/heads/photography/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
-            fi
+          git add images/products
+          if ! git diff --cached --quiet; then
+            git commit -m "Import product photography batch"
+            git push origin HEAD:refs/heads/photography/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
           fi
