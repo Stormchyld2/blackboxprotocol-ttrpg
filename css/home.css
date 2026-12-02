@@ -166,3 +166,5 @@ main .showcase:nth-child(3)::after{animation-delay:-5.33s}
 
 /* Smooth alpha feather into the actual hero background, without a painted edge. */
 @media(min-width:768px){.hero>.hero-grid>.hero-scene{background:none;mask-image:linear-gradient(90deg,#000 0%,#000 90%,rgba(0,0,0,.96) 91%,rgba(0,0,0,.82) 93%,rgba(0,0,0,.5) 95%,rgba(0,0,0,.18) 97%,rgba(0,0,0,.035) 99%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 90%,rgba(0,0,0,.96) 91%,rgba(0,0,0,.82) 93%,rgba(0,0,0,.5) 95%,rgba(0,0,0,.18) 97%,rgba(0,0,0,.035) 99%,transparent 100%)}.hero>.hero-grid>.hero-scene::after{content:none}.hero>.hero-grid>.hero-scene>img{mask-image:none;-webkit-mask-image:none}}
+
+.nav-art.nav-art-1{background-image:url("../images/Blackbox%20GM%20Command%20Workstation.webp");background-size:cover;background-position:center}
