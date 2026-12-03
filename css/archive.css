@@ -5,3 +5,6 @@
 
 /* Align overview photography and prose to the same content edges. */
 .archive-overview .archive-overview-photo{margin:1.25rem 0;width:100%;max-width:none}.archive-overview .archive-overview-section{max-width:none;width:100%}.archive-overview .archive-overview-photo img{display:block;width:100%;height:auto}
+
+/* Life in 2026: editorial image wrap; skyline remains full width. */
+.archive-overview-section{display:flow-root}.archive-overview-section .archive-overview-photo{float:right;width:48%;margin:.15rem 0 1rem 1.4rem}.archive-overview-section .archive-overview-photo img{width:100%;height:auto}@media(max-width:760px){.archive-overview-section .archive-overview-photo{float:none;width:100%;margin:1rem 0}}
