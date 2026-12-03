@@ -294,3 +294,9 @@ jobs:
             grep -F "content=\"$revision\"" /tmp/archive.html
             grep -F 'World Archive' /tmp/archive.html
           done
+
+      - name: Verify approved Core overview
+        run: |
+          curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-overview.html
+          grep -F 'A Familiar World. A Different History.' /tmp/core-overview.html
+          grep -F 'The Changing Balance of Power' /tmp/core-overview.html
