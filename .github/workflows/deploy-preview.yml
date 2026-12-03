@@ -322,3 +322,5 @@ jobs:
           curl --fail --silent --show-error --location 'https://blackboxprotocol-ttrpg.com/images/Caf%C3%A9-Lined%20Street%20with%20City%20Bus-2.webp' -o /tmp/street.webp
 
 # Deploy aligned Core overview photographs and prose.
+
+# Deploy Life in 2026 editorial photo wrap.
