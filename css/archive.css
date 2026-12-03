@@ -8,3 +8,6 @@
 
 /* Life in 2026: editorial image wrap; skyline remains full width. */
 .archive-overview-section{display:flow-root}.archive-overview .archive-overview-section .archive-overview-photo{float:right;width:48%;margin:.15rem 0 1rem 1.4rem}.archive-overview .archive-overview-section .archive-overview-photo img{width:100%;height:auto}@media(max-width:760px){.archive-overview .archive-overview-section .archive-overview-photo{float:none;width:100%;margin:1rem 0}}
+
+/* Alternate editorial photo placement. */
+@media(min-width:761px){.archive-overview .archive-overview-section .archive-overview-photo.archive-photo-left{float:left;margin:.15rem 1.4rem 1rem 0}.archive-overview .archive-overview-section .archive-overview-photo.archive-photo-right{float:right;margin:.15rem 0 1rem 1.4rem}}
