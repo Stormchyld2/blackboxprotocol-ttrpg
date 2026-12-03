@@ -300,3 +300,15 @@ jobs:
           curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-overview.html
           grep -F 'A Familiar World. A Different History.' /tmp/core-overview.html
           grep -F 'The Changing Balance of Power' /tmp/core-overview.html
+
+      - name: Verify live Core historical timeline
+        run: |
+          curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-timeline.html
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('/tmp/core-timeline.html').read_text()
+          assert html.count('class="timeline-event"') == 58
+          assert 'Northreach Global Security Founded' in html
+          assert 'data-period="all"' in html
+          print('Verified 58 public timeline entries and period filters')
+          PY
