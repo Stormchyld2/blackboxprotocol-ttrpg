@@ -331,3 +331,5 @@ jobs:
           grep -F 'A World Without Boundaries' /tmp/expanded-core.html
           grep -F 'Technology and the Information Age' /tmp/expanded-core.html
           grep -F 'Commerce, Employment and Opportunity' /tmp/expanded-core.html
+
+# Redeploy corrected photo float specificity.
