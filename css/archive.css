@@ -11,3 +11,6 @@
 
 /* Alternate editorial photo placement. */
 @media(min-width:761px){.archive-overview .archive-overview-section .archive-overview-photo.archive-photo-left{float:left;margin:.15rem 1.4rem 1rem 0}.archive-overview .archive-overview-section .archive-overview-photo.archive-photo-right{float:right;margin:.15rem 0 1rem 1.4rem}}
+
+/* Allow prose to regain the entire available line width below floated photographs. */
+.archive-overview .archive-overview-section p{max-width:none;width:auto;display:block;overflow:visible}
