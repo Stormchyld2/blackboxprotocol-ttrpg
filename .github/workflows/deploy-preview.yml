@@ -324,3 +324,10 @@ jobs:
 # Deploy aligned Core overview photographs and prose.
 
 # Deploy Life in 2026 editorial photo wrap.
+
+      - name: Verify expanded Core overview
+        run: |
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/expanded-core.html
+          grep -F 'A World Without Boundaries' /tmp/expanded-core.html
+          grep -F 'Technology and the Information Age' /tmp/expanded-core.html
+          grep -F 'Commerce, Employment and Opportunity' /tmp/expanded-core.html
