@@ -22,6 +22,25 @@ jobs:
           ref: main
           path: uploaded-assets
           persist-credentials: false
+      - name: Enforce public supplier disclosure boundary
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          # Snapshot of proposed conservative practical-equipment allowlist.
+          # Canonical commerce source blob: 49de9d927fe41b333e63d35aaaeda10553c79431
+          allowed = set(["SKU-EQ-010","SKU-EQ-026","SKU-EQ-027","SKU-EQ-029","SKU-EQ-030","SKU-EQ-031","SKU-EQ-032","SKU-EQ-033","SKU-EQ-034","SKU-EQ-041","SKU-EQ-045","SKU-EQ-048","SKU-EQ-049","SKU-EQ-067","SKU-EQ-076","SKU-EQ-080","SKU-EQ-085","SKU-EQ-086","SKU-EQ-087","SKU-EQ-088","SKU-EQ-089","SKU-EQ-090","SKU-EQ-107","SKU-EQ-116","SKU-EQ-118","SKU-EQ-120","SKU-EQ-122","SKU-EQ-123","SKU-EQ-124","SKU-EQ-125","SKU-EQ-127","SKU-EQ-128","SKU-EQ-129","SKU-EQ-138"])
+          page = Path('dead-zone-suppliers.html').read_text()
+          found = set(re.findall(r'\bSKU-(?:EQ-)?\d+\b', page))
+          assert found <= allowed, 'Unapproved supplier SKU reference detected'
+          assert '15 years after the onset of Signal Lost (2046 onward)' in page
+          assert not re.search(r'10[–-]15 years after Signal Lost', page)
+          forbidden = re.compile(r'(?i)(?:BLACKBOX-PROTOCOL-GM-SECRET-HISTORY|h05-source-register|supplier-operations\.proposed\.json|settlement-pricing\.proposed\.json|proprietor-identities\.proposed\.json|["\'](?:actualStock|gmNotes|secretAffiliation|unrevealedEvidence|politicalAffiliation|basePoints|localScale)["\']\s*:)')
+          paths = list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('js').rglob('*.js'))
+          for p in paths:
+              assert not forbidden.search(p.read_text()), 'Restricted source or field marker in '+str(p)
+          print('Public disclosure marker checks passed:', len(paths), 'files;', len(found), 'practical SKUs')
+          PY
       - name: Include approved artwork uploaded to main
         run: |
           cp -an uploaded-assets/images/. images/
