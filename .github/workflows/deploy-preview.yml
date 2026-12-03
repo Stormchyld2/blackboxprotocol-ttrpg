@@ -333,3 +333,5 @@ jobs:
           grep -F 'Commerce, Employment and Opportunity' /tmp/expanded-core.html
 
 # Redeploy corrected photo float specificity.
+
+# Deploy three additional Core overview photographs.
