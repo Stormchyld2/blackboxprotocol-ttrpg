@@ -413,3 +413,5 @@ jobs:
               with urlopen(urljoin(url,p.logos[0]),timeout=60) as r: Image.open(BytesIO(r.read())).verify()
               print('Verified profile and logo:',link)
           PY
+
+# Deploy corporate card hover sweep.
