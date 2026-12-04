@@ -403,7 +403,7 @@ jobs:
                   if tag=='img' and a.get('alt','').endswith(' logo'): self.logos.append(a['src'])
           with urlopen(base,timeout=60) as r: page=r.read().decode()
           d=Directory(); d.feed(page)
-          assert len(d.links)==9 and len(set(d.links))==9
+          assert len(d.links)==19 and len(set(d.links))==19
           for link in d.links:
               url=urljoin(base,link)
               with urlopen(url,timeout=60) as r: profile=r.read().decode()
