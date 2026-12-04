@@ -116,6 +116,46 @@ jobs:
           assert count == 16, f'Expected 16 logos, got {count}'
           page.write_text(html)
           PY
+      - name: Normalize corporate logo artwork
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re, os
+          page = Path('world/core/index.html')
+          html = page.read_text()
+          count = 0
+          def normalize(match):
+              global count
+              path = (page.parent / unquote(match.group(2))).resolve()
+              with Image.open(path) as source:
+                  im = source.convert('RGBA')
+                  bounds = im.getchannel('A').point(lambda a: 255 if a >= 24 else 0).getbbox()
+                  assert bounds, f'Empty logo: {path}'
+                  im = im.crop(bounds)
+                  im.thumbnail((1000,600), Image.Resampling.LANCZOS)
+                  out = Path('images/corporate-normalized') / f'logo-{count:02d}.png'
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  im.save(out)
+              count += 1
+              return match.group(1) + '../../' + out.as_posix() + match.group(3)
+          html = re.sub(r'(<div class="corp-logo"[^>]*>\s*<img[^>]*?src=")([^"]+)(")', normalize, html)
+          assert count == 19, f'Expected 19 corporate logos, got {count}'
+          page.write_text(html)
+          # Ensure nested archive headers reference an existing deployed asset.
+          for p in Path('world').rglob('*.html'):
+              s = p.read_text()
+              def header(m):
+                  path = (p.parent / unquote(m.group(2))).resolve()
+                  if path.is_file(): return m.group(0)
+                  fallback = Path('images/Grungy Blackbox Protocol Logo.png')
+                  assert fallback.is_file()
+                  from urllib.parse import quote
+                  return m.group(1) + quote(os.path.relpath(fallback,p.parent)) + m.group(3)
+              s = re.sub(r'(<a class="brand"[^>]*>\s*<img src=")([^"]+)(")',header,s)
+              p.write_text(s)
+          PY
       - name: Upload public website
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
