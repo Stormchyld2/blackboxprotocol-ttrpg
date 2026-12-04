@@ -358,3 +358,5 @@ jobs:
                   image.verify()
               print('Verified public artwork:', name)
           PY
+
+# Requested deployment refresh: verify uploaded GE02 artwork on hosting.
