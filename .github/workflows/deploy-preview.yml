@@ -343,3 +343,18 @@ jobs:
 # Deploy all eight historical period banners.
 
 # Deploy approved GE01 articles and historical artwork.
+
+      - name: Verify GE02 artwork on public hosting
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import quote
+          from PIL import Image
+          from io import BytesIO
+          for name in ["Gulf War Desert Communications Base-1","1990s Communications Room Operations-2","Solemn Memorial at the Relief Camp-1","Formal Government Hearing Room-3","1990s Tech Office Hustle-4","The International Sentinel_ Port Meridian Dispute-5","1990s Global Connections Collage-6","1990s Europe_ Walls, Maps, Diplomacy-2","1990s Asian Markets and E-Commerce-5"]:
+              url = 'https://blackboxprotocol-ttrpg.com/images/' + quote(name + '.webp')
+              with urlopen(url, timeout=60) as response:
+                  image = Image.open(BytesIO(response.read()))
+                  image.verify()
+              print('Verified public artwork:', name)
+          PY
