@@ -125,7 +125,7 @@ jobs:
           python - <<'PY'
           import ftplib, ssl, os, pathlib, io
           root = pathlib.Path('.')
-          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')]
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')] + sorted((root/'world/core/corporations').glob('*.html'))
           assert all(p.is_file() for p in pages), 'Missing website pages'
           files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
           with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
@@ -383,4 +383,33 @@ jobs:
                       print('Verified',a['src'])
           Images().feed(html)
           print('Verified all 18 articles, filters and embedded artwork')
+          PY
+
+      - name: Verify live corporate directory and profiles
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import urljoin
+          from html.parser import HTMLParser
+          from PIL import Image
+          from io import BytesIO
+          base='https://blackboxprotocol-ttrpg.com/world/core/index.html'
+          class Directory(HTMLParser):
+              links=[]
+              logos=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and a.get('class')=='corp-card': self.links.append(a['href'])
+                  if tag=='img' and a.get('alt','').endswith(' logo'): self.logos.append(a['src'])
+          with urlopen(base,timeout=60) as r: page=r.read().decode()
+          d=Directory(); d.feed(page)
+          assert len(d.links)==9 and len(set(d.links))==9
+          for link in d.links:
+              url=urljoin(base,link)
+              with urlopen(url,timeout=60) as r: profile=r.read().decode()
+              assert 'corp-profile' in profile
+              p=Directory(); p.logos=[]; p.feed(profile)
+              assert len(p.logos)==1
+              with urlopen(urljoin(url,p.logos[0]),timeout=60) as r: Image.open(BytesIO(r.read())).verify()
+              print('Verified profile and logo:',link)
           PY
