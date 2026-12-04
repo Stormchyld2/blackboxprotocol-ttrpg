@@ -360,3 +360,27 @@ jobs:
           PY
 
 # Requested deployment refresh: verify uploaded GE02 artwork on hosting.
+
+      - name: Verify published GE01 and GE02 articles and artwork
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import urljoin
+          from html.parser import HTMLParser
+          from PIL import Image
+          from io import BytesIO
+          import subprocess
+          url='https://blackboxprotocol-ttrpg.com/world/core/index.html?revision='+subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
+          with urlopen(url,timeout=60) as r: html=r.read().decode()
+          assert html.count('class="ge-article"') == 18
+          assert 'The New International Order' in html and 'The Millennium Transition' in html
+          assert 'data-ge-filter="ge02"' in html
+          class Images(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='img' and any(c in a.get('class','').split() for c in ('ge-photo','ge-logo','ge-banner')):
+                      with urlopen(urljoin(url,a['src']),timeout=60) as r: Image.open(BytesIO(r.read())).verify()
+                      print('Verified',a['src'])
+          Images().feed(html)
+          print('Verified all 18 articles, filters and embedded artwork')
+          PY
