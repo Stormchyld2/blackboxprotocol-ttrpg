@@ -141,7 +141,7 @@ jobs:
               count += 1
               return match.group(1) + '../../' + out.as_posix() + match.group(3)
           html = re.sub(r'(<div class="corp-logo"[^>]*>\s*<img[^>]*?src=")([^"]+)(")', normalize, html)
-          assert count == 19, f'Expected 19 corporate logos, got {count}'
+          assert count == 20, f'Expected 20 corporate logos, got {count}'
           page.write_text(html)
           # Ensure nested archive headers reference an existing deployed asset.
           for p in Path('world').rglob('*.html'):
@@ -443,7 +443,7 @@ jobs:
                   if tag=='img' and a.get('alt','').endswith(' logo'): self.logos.append(a['src'])
           with urlopen(base,timeout=60) as r: page=r.read().decode()
           d=Directory(); d.feed(page)
-          assert len(d.links)==19 and len(set(d.links))==19
+          assert len(d.links)==20 and len(set(d.links))==20
           for link in d.links:
               url=urljoin(base,link)
               with urlopen(url,timeout=60) as r: profile=r.read().decode()
