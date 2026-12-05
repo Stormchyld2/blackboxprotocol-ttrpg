@@ -34,7 +34,7 @@
 @media(prefers-reduced-motion:reduce){.corp-card{transition:none}.corp-card:hover,.corp-card:focus-visible{transform:none}.corp-card .corp-logo::after{display:none}}
 
 /* Preserve dark-lettered corporate marks with the retailer directory's neutral halo. */
-.corp-card:is([href="corporations/cindrix.html"],[href="corporations/ironfield.html"],[href="corporations/officepoint.html"]) .corp-logo img,.corp-profile .corp-logo img:is([alt="Cindrix Corporation logo"],[alt="Ironfield Supply logo"],[alt="OfficePoint logo"]){filter:drop-shadow(0 0 3px #c4c9d2) drop-shadow(0 0 8px #aeb6c2)}
+.corp-card:is([href="corporations/ironfield.html"],[href="corporations/officepoint.html"]) .corp-logo img,.corp-profile .corp-logo img:is([alt="Ironfield Supply logo"],[alt="OfficePoint logo"]){filter:drop-shadow(0 0 3px #c4c9d2) drop-shadow(0 0 8px #aeb6c2)}
 
 /* Center cropped visible artwork in identical logo panels. */
 .corp-card .corp-logo{box-sizing:border-box;height:110px;flex:0 0 110px;padding:12px;display:grid;place-items:center}
