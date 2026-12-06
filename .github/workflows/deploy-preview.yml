@@ -525,3 +525,5 @@ jobs:
 # Deploy original full Game Master handbook cover
 
 # Deploy book covers without perimeter glow
+
+# Deploy Signal Lost and Dead Zone Game sections with handbook placeholders (0ff80af).
