@@ -579,3 +579,5 @@ jobs:
           cmp data/development-updates.json /tmp/development-updates.json
           curl --fail --silent --show-error --location "https://blackboxprotocol-ttrpg.com/js/development-updates.js" -o /tmp/development-updates.js
           cmp js/development-updates.js /tmp/development-updates.js
+
+# Deploy software showcase including Publisher placeholder (2026-12-07).
