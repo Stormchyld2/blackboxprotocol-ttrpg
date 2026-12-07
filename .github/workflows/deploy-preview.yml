@@ -581,3 +581,5 @@ jobs:
           cmp js/development-updates.js /tmp/development-updates.js
 
 # Deploy software showcase including Publisher placeholder (2026-12-07).
+
+# Refresh software showcase and temporary homepage construction notice (2026-12-07).
