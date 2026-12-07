@@ -79,3 +79,6 @@
 
 /* Match Blackgate and Vitalis to Sentinel's visible width, retaining centered artwork. */
 .retailer-card:is([href$="=blackgate-armory"],[href$="=vitalis-medical-supply"]) .retailer-art img{width:80%;max-width:80%;height:84%;transform:none;margin:auto;object-position:center}
+
+/* Retailer artwork remains static on hover; retain card borders, navigation and focus feedback. */
+.retailer-card .retailer-art::after{display:none!important}
