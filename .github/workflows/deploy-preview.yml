@@ -36,7 +36,7 @@ jobs:
           assert '15 years after the onset of Signal Lost (2046 onward)' in page
           assert not re.search(r'10[–-]15 years after Signal Lost', page)
           forbidden = re.compile(r'(?i)(?:BLACKBOX-PROTOCOL-GM-SECRET-HISTORY|h05-source-register|supplier-operations\.proposed\.json|settlement-pricing\.proposed\.json|proprietor-identities\.proposed\.json|["\'](?:actualStock|gmNotes|secretAffiliation|unrevealedEvidence|politicalAffiliation|basePoints|localScale)["\']\s*:)')
-          paths = list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('world').rglob('*.html')) + list(Path('js').rglob('*.js'))
+          paths = list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('world').rglob('*.html')) + list(Path('js').rglob('*.js')) + [Path('data/development-updates.json')]
           for p in paths:
               assert not forbidden.search(p.read_text()), 'Restricted source or field marker in '+str(p)
           print('Public disclosure marker checks passed:', len(paths), 'files;', len(found), 'practical SKUs')
@@ -156,6 +156,22 @@ jobs:
               s = re.sub(r'(<a class="brand"[^>]*>\s*<img src=")([^"]+)(")',header,s)
               p.write_text(s)
           PY
+      - name: Validate public development feed
+        run: |
+          node --check js/development-updates.js
+          python - <<'PY'
+          import json, re, datetime
+          from pathlib import Path
+          data=json.loads(Path('data/development-updates.json').read_text())
+          assert data['schemaVersion']==1 and isinstance(data['updates'],list)
+          ids=set()
+          for u in data['updates']:
+              assert re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',u['id']) and u['id'] not in ids
+              ids.add(u['id'])
+              assert u['category'] in ('game','software','announcement','changelog')
+              assert datetime.date.fromisoformat(u['date']).isoformat()==u['date']
+              assert all(isinstance(u[k],str) and u[k].strip() for k in ('title','summary','content'))
+          PY
       - name: Upload public website
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -167,7 +183,7 @@ jobs:
           root = pathlib.Path('.')
           pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','development.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')] + sorted((root/'world/core/corporations').glob('*.html'))
           assert all(p.is_file() for p in pages), 'Missing website pages'
-          files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
+          files = pages + [root/'data/development-updates.json'] + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
           with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
               ftp.connect(os.environ['FTP_SERVER'],21)
               ftp.auth()
@@ -556,3 +572,10 @@ jobs:
             grep -F "id=\"$section\"" /tmp/development.html
             grep -F "development.html#$section" /tmp/community.html
           done
+
+      - name: Verify live development feed
+        run: |
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/data/development-updates.json?revision=$(git rev-parse --short HEAD)" -o /tmp/development-updates.json
+          cmp data/development-updates.json /tmp/development-updates.json
+          curl --fail --silent --show-error --location "https://blackboxprotocol-ttrpg.com/js/development-updates.js" -o /tmp/development-updates.js
+          cmp js/development-updates.js /tmp/development-updates.js
