@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy-preview.yml', 'images/**']
+    paths: ['**']
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: website-block-3
+          ref: main
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
