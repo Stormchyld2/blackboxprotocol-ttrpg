@@ -1,0 +1,585 @@
+name: Deploy development preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-preview.yml', 'images/**']
+permissions:
+  contents: read
+concurrency:
+  group: hosting-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: website-block-3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: uploaded-assets
+          persist-credentials: false
+      - name: Enforce public supplier disclosure boundary
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          # Snapshot of proposed conservative practical-equipment allowlist.
+          # Canonical commerce source blob: 49de9d927fe41b333e63d35aaaeda10553c79431
+          allowed = set(["SKU-EQ-010","SKU-EQ-026","SKU-EQ-027","SKU-EQ-029","SKU-EQ-030","SKU-EQ-031","SKU-EQ-032","SKU-EQ-033","SKU-EQ-034","SKU-EQ-041","SKU-EQ-045","SKU-EQ-048","SKU-EQ-049","SKU-EQ-067","SKU-EQ-076","SKU-EQ-080","SKU-EQ-085","SKU-EQ-086","SKU-EQ-087","SKU-EQ-088","SKU-EQ-089","SKU-EQ-090","SKU-EQ-107","SKU-EQ-116","SKU-EQ-118","SKU-EQ-120","SKU-EQ-122","SKU-EQ-123","SKU-EQ-124","SKU-EQ-125","SKU-EQ-127","SKU-EQ-128","SKU-EQ-129","SKU-EQ-138"])
+          page = Path('dead-zone-suppliers.html').read_text()
+          found = set(re.findall(r'\bSKU-(?:EQ-)?\d+\b', page))
+          assert found <= allowed, 'Unapproved supplier SKU reference detected'
+          assert '15 years after the onset of Signal Lost (2046 onward)' in page
+          assert not re.search(r'10[–-]15 years after Signal Lost', page)
+          forbidden = re.compile(r'(?i)(?:BLACKBOX-PROTOCOL-GM-SECRET-HISTORY|h05-source-register|supplier-operations\.proposed\.json|settlement-pricing\.proposed\.json|proprietor-identities\.proposed\.json|["\'](?:actualStock|gmNotes|secretAffiliation|unrevealedEvidence|politicalAffiliation|basePoints|localScale)["\']\s*:)')
+          paths = list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('world').rglob('*.html')) + list(Path('js').rglob('*.js')) + [Path('data/development-updates.json')]
+          for p in paths:
+              assert not forbidden.search(p.read_text()), 'Restricted source or field marker in '+str(p)
+          print('Public disclosure marker checks passed:', len(paths), 'files;', len(found), 'practical SKUs')
+          PY
+      - name: Include approved artwork uploaded to main
+        run: |
+          cp -an uploaded-assets/images/. images/
+          python - <<'PY'
+          from pathlib import Path
+          from urllib.parse import quote
+          candidates = [p for p in Path('images').rglob('*') if p.is_file() and 'determined trio at sunset' in p.stem.lower() and p.suffix.lower() in ('.png','.jpg','.jpeg','.webp')]
+          if len(candidates) != 1:
+              raise SystemExit('Expected exactly one approved Determined Trio at Sunset image in images/; refusing to deploy old artwork')
+          page = Path('index.html')
+          page.write_text(page.read_text().replace('images/Sunset%20City%20Watch_%20Three%20Heroes.png', quote(candidates[0].as_posix())))
+          PY
+          test -f 'images/Red Laser Light Streak.png'
+          for asset in blackbox-os cindrix-market dead-zone-suppliers; do
+            test -s "images/$asset.webp"
+          done
+          sed -i 's/class="panel showcase"/class="panel showcase art-ready"/g' index.html
+      - name: Optimize deployed artwork
+        run: |
+          python -m pip install Pillow
+          python - <<'PY'
+          import subprocess
+          from PIL import Image
+          from pathlib import Path
+          from urllib.parse import quote
+          revision=subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
+          for page in list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('world').rglob('*.html')):
+              s=page.read_text().replace('css/home.css"',f'css/home.css?v={revision}"').replace('css/site.css"',f'css/site.css?v={revision}"').replace('css/layout.css"',f'css/layout.css?v={revision}"').replace('js/site.js"',f'js/site.js?v={revision}"').replace('css/archive.css"',f'css/archive.css?v={revision}"').replace('js/archive.js"',f'js/archive.js?v={revision}"')
+              page.write_text(s.replace('</head>',f'<meta name="blackbox-revision" content="{revision}"></head>'))
+          for folder in ('images','mockups'):
+              for p in Path(folder).rglob('*.png'):
+                  if p.name == 'favicon.png': continue
+                  # Preserve independently supplied WebP artwork and PNG logos sharing a stem.
+                  if p.with_suffix('.webp').exists(): continue
+                  with Image.open(p) as im:
+                      im.thumbnail((1400,1400))
+                      out=p.with_suffix('.webp')
+                      im.save(out,'WEBP',quality=85)
+                  for page in list(Path('.').glob('*.html')) + list(Path('market').glob('*.html')) + list(Path('world').rglob('*.html')):
+                      s=page.read_text()
+                      old=quote(p.as_posix())
+                      new=quote(out.as_posix())
+                      if old in s: page.write_text(s.replace(old,new))
+          PY
+      - name: Normalize retailer logo artwork
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re
+          page = Path('market/index.html')
+          html = page.read_text()
+          count = 0
+          def normalize(match):
+              global count
+              src = match.group(2)
+              path = Path(unquote(src.removeprefix('../')))
+              with Image.open(path) as source:
+                  im = source.convert('RGBA')
+                  bounds = im.getchannel('A').point(lambda a: 255 if a >= 24 else 0).getbbox()
+                  if not bounds:
+                      raise ValueError(f'Empty logo: {path}')
+                  im = im.crop(bounds)
+                  im.thumbnail((1000, 600), Image.Resampling.LANCZOS)
+                  out = Path('images/retailer-normalized') / f'logo-{count:02d}.png'
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  im.save(out)
+                  print(path, bounds, im.size)
+              count += 1
+              return match.group(1) + '../' + out.as_posix() + match.group(3)
+          html = re.sub(r'(<div class="retailer-art"[^>]*>\s*<img[^>]*?src=")([^"]+)(")', normalize, html)
+          assert count == 16, f'Expected 16 logos, got {count}'
+          page.write_text(html)
+          PY
+      - name: Normalize corporate logo artwork
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from urllib.parse import unquote
+          import re, os
+          page = Path('world/core/index.html')
+          html = page.read_text()
+          count = 0
+          def normalize(match):
+              global count
+              path = (page.parent / unquote(match.group(2))).resolve()
+              with Image.open(path) as source:
+                  im = source.convert('RGBA')
+                  bounds = im.getchannel('A').point(lambda a: 255 if a >= 24 else 0).getbbox()
+                  assert bounds, f'Empty logo: {path}'
+                  im = im.crop(bounds)
+                  im.thumbnail((1000,600), Image.Resampling.LANCZOS)
+                  out = Path('images/corporate-normalized') / f'logo-{count:02d}.png'
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  im.save(out)
+              count += 1
+              return match.group(1) + '../../' + out.as_posix() + match.group(3)
+          html = re.sub(r'(<div class="corp-logo"[^>]*>\s*<img[^>]*?src=")([^"]+)(")', normalize, html)
+          assert count == 20, f'Expected 20 corporate logos, got {count}'
+          page.write_text(html)
+          # Ensure nested archive headers reference an existing deployed asset.
+          for p in Path('world').rglob('*.html'):
+              s = p.read_text()
+              def header(m):
+                  path = (p.parent / unquote(m.group(2))).resolve()
+                  if path.is_file(): return m.group(0)
+                  fallback = Path('images/Grungy Blackbox Protocol Logo.png')
+                  assert fallback.is_file()
+                  from urllib.parse import quote
+                  return m.group(1) + quote(os.path.relpath(fallback,p.parent)) + m.group(3)
+              s = re.sub(r'(<a class="brand"[^>]*>\s*<img src=")([^"]+)(")',header,s)
+              p.write_text(s)
+          PY
+      - name: Validate public development feed
+        run: |
+          node --check js/development-updates.js
+          python - <<'PY'
+          import json, re, datetime
+          from pathlib import Path
+          data=json.loads(Path('data/development-updates.json').read_text())
+          assert data['schemaVersion']==1 and isinstance(data['updates'],list)
+          ids=set()
+          for u in data['updates']:
+              assert re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',u['id']) and u['id'] not in ids
+              ids.add(u['id'])
+              assert u['category'] in ('game','software','announcement','changelog')
+              assert datetime.date.fromisoformat(u['date']).isoformat()==u['date']
+              assert all(isinstance(u[k],str) and u[k].strip() for k in ('title','summary','content'))
+          PY
+      - name: Upload public website
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, ssl, os, pathlib, io
+          root = pathlib.Path('.')
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','development.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')] + sorted((root/'world/core/corporations').glob('*.html'))
+          assert all(p.is_file() for p in pages), 'Missing website pages'
+          files = pages + [root/'data/development-updates.json'] + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
+          with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
+              ftp.connect(os.environ['FTP_SERVER'],21)
+              ftp.auth()
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/')
+              for p in sorted(files, key=lambda p: p.name == 'index.html'):
+                  ftp.cwd('/')
+                  for part in p.parts[:-1]:
+                      try: ftp.mkd(part)
+                      except ftplib.error_perm: pass
+                      ftp.cwd(part)
+                  data = p.read_bytes()
+                  if p.suffix == '.html':
+                      data = data.replace(b'</head>', b'<meta name="robots" content="noindex,nofollow"></head>',1)
+                  ftp.storbinary('STOR '+p.name,io.BytesIO(data))
+                  assert ftp.size(p.name) == len(data), 'Remote size mismatch'
+              print(f'Uploaded and size-verified {len(files)} files')
+          PY
+      - name: Verify public homepage
+        run: |
+          curl --fail --show-error --silent --location --retry 5 --retry-delay 5 "https://blackboxprotocol-ttrpg.com/?revision=$(git rev-parse --short HEAD)" -o /tmp/home.html
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          revision=subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
+          html = Path('/tmp/home.html').read_text().lower()
+          assert f'content="{revision}"' in html, 'Public homepage is not serving deployed revision'
+          assert 'classless</span><span>skill-based</span><span>open world' in html, 'Updated descriptors missing'
+          assert html.count('class="panel showcase art-ready"') == 3, 'Showcase artwork not activated'
+          print('Verified live revision:',revision)
+          assert 'blackbox protocol' in html and 'signal lost' in html and 'dead zone' in html, 'Expected homepage content missing'
+          print('Public homepage content verified')
+          PY
+          curl --fail --show-error --silent --location --retry 5 --retry-delay 5 "https://blackboxprotocol-ttrpg.com/dead-zone-suppliers.html?revision=$(git rev-parse --short HEAD)" -o /tmp/dead-zone-suppliers.html
+          python - <<'PY'
+          from pathlib import Path
+          assert '<link rel="icon" type="image/png" href="/images/favicon.png?v=bp1">' in Path('/tmp/dead-zone-suppliers.html').read_text(), 'Supplier favicon reference missing'
+          print('Verified live Dead Zone Suppliers favicon reference')
+          PY
+
+# Preview refresh: homepage handbook cover shadows.
+
+# Preview refresh: illuminated Blackbox buttons.
+
+# Preview refresh: cinematic homepage layout.
+
+# Preview refresh: approved rounded cards and descriptors.
+
+# Preview refresh: original cover hero and showcase layout.
+
+# Preview refresh: oversized era connectors.
+
+# Preview refresh: hero flare and era ribbon.
+
+# Refresh full hero feathering.
+
+# Deploy continuous cinematic hero layout.
+
+# Deploy full-bleed hero with compact copy.
+
+# Deploy aligned content gutters and compact showcase cards.
+
+# Deploy approved Character Creator operations laptop artwork.
+
+# Deploy seamless hero flare.
+
+# Deploy era banner refinement.
+
+# Deploy lower era strip refinement.
+
+# Deploy continuous banner flare.
+
+# Deploy breathing era arrows.
+
+# Deploy larger upper era banner.
+
+# Deploy cinematic homepage motion and softer hero fade.
+
+# Deploy continuous showcase perimeter flares.
+
+# Deploy era tile hover sweeps.
+
+# Deploy skyline-only hero feather and cache refresh.
+
+# Deploy sticky site navigation.
+
+# Deploy arrow layering and featured divider.
+
+# Deploy smooth alpha hero feather.
+
+# Deploy approved transparent laptop dashboard.
+
+# Deploy shared approved steel texture background.
+
+# Deploy softer shared texture.
+
+# Deploy heavier featured product dividers.
+
+# Deploy refined silver dividers.
+
+# Deploy workstation artwork and shared footer.
+
+# Deploy expandable Dead Zone supplier inventories.
+
+# Deploy expanded supplier directory.
+
+# Deploy supplier inventory modal and graphical heading.
+
+# Restore text-only supplier headings.
+
+# Deploy illustrated supplier cards.
+
+# Deploy off-white supplier borders and simplified buttons.
+
+# Preserve supplier scenes separately from logos.
+
+# Refresh supplier scene caches and emblem sizing.
+
+# Deploy supplier mockup proportions.
+
+# Deploy refreshed supplier emblems and remove temporary clipping.
+
+# Deploy enlarged supplier emblems.
+
+# Deploy expanded canonical supplier inventories.
+
+# Deploy expanded supplier dialogs and global item finder.
+
+# Deploy revised decade-plus Dead Zone trade inventories.
+
+# Deploy supplier heading clearance below navigation.
+
+# Deploy retailer directory and shared retailer routes.
+
+# Deploy approved sixteen-retailer directory and skyline banner.
+
+# Deploy premium retailer card styling.
+
+# Deploy one-way retailer hover sweep and centered chevrons.
+
+# Deploy absolute retailer chevron centering.
+
+# Deploy simplified retailer search field.
+
+# Deploy immersive retailer directory copy.
+
+# Deploy mockup-inspired retailer feature strip.
+
+# Deploy all sixteen retailer photographic backgrounds.
+
+# Deploy extended fade and balanced retailer logo sizing.
+
+# Deploy centered retailer logos.
+
+# Deploy balanced Blackgate and Vitalis logo sizes.
+
+      # WA01 archive verification is included in the live deployment job below.
+      - name: Verify live World Archive
+        run: |
+          revision=$(git rev-parse --short HEAD)
+          for page in world/core/index.html world/signal-lost/index.html world/dead-zone/index.html; do
+            curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/$page?revision=$revision" -o /tmp/archive.html
+            grep -F "content=\"$revision\"" /tmp/archive.html
+            grep -F 'World Archive' /tmp/archive.html
+          done
+
+      - name: Verify approved Core overview
+        run: |
+          curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-overview.html
+          grep -F 'A Familiar World. A Different History.' /tmp/core-overview.html
+          grep -F 'The Changing Balance of Power' /tmp/core-overview.html
+
+      - name: Verify live Core historical timeline
+        run: |
+          curl --fail --show-error --silent --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-timeline.html
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('/tmp/core-timeline.html').read_text()
+          assert html.count('class="timeline-event"') == 58
+          assert 'Northreach Global Security Founded' in html
+          assert 'data-period="all"' in html
+          print('Verified 58 public timeline entries and period filters')
+          PY
+
+      - name: Verify live Core overview artwork
+        run: |
+          curl --fail --silent --show-error --location "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/core-art.html
+          grep -F 'Modern%20Skyline%20Along%20the%20River-1' /tmp/core-art.html
+          grep -F 'Caf%C3%A9-Lined%20Street%20with%20City%20Bus-2' /tmp/core-art.html
+          curl --fail --silent --show-error --location 'https://blackboxprotocol-ttrpg.com/images/Modern%20Skyline%20Along%20the%20River-1.webp' -o /tmp/skyline.webp
+          curl --fail --silent --show-error --location 'https://blackboxprotocol-ttrpg.com/images/Caf%C3%A9-Lined%20Street%20with%20City%20Bus-2.webp' -o /tmp/street.webp
+
+# Deploy aligned Core overview photographs and prose.
+
+# Deploy Life in 2026 editorial photo wrap.
+
+      - name: Verify expanded Core overview
+        run: |
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/world/core/index.html?revision=$(git rev-parse --short HEAD)" -o /tmp/expanded-core.html
+          grep -F 'A World Without Boundaries' /tmp/expanded-core.html
+          grep -F 'Technology and the Information Age' /tmp/expanded-core.html
+          grep -F 'Commerce, Employment and Opportunity' /tmp/expanded-core.html
+
+# Redeploy corrected photo float specificity.
+
+# Deploy three additional Core overview photographs.
+
+# Deploy full-width prose beneath floated photographs.
+
+# Deploy compact historical timeline and six uploaded banners.
+
+# Deploy all eight historical period banners.
+
+# Deploy approved GE01 articles and historical artwork.
+
+      - name: Verify GE02 artwork on public hosting
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import quote
+          from PIL import Image
+          from io import BytesIO
+          for name in ["Gulf War Desert Communications Base-1","1990s Communications Room Operations-2","Solemn Memorial at the Relief Camp-1","Formal Government Hearing Room-3","1990s Tech Office Hustle-4","The International Sentinel_ Port Meridian Dispute-5","1990s Global Connections Collage-6","1990s Europe_ Walls, Maps, Diplomacy-2","1990s Asian Markets and E-Commerce-5"]:
+              url = 'https://blackboxprotocol-ttrpg.com/images/' + quote(name + '.webp')
+              with urlopen(url, timeout=60) as response:
+                  image = Image.open(BytesIO(response.read()))
+                  image.verify()
+              print('Verified public artwork:', name)
+          PY
+
+# Requested deployment refresh: verify uploaded GE02 artwork on hosting.
+
+      - name: Verify published GE01 and GE02 articles and artwork
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import urljoin
+          from html.parser import HTMLParser
+          from PIL import Image
+          from io import BytesIO
+          import subprocess
+          url='https://blackboxprotocol-ttrpg.com/world/core/index.html?revision='+subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
+          with urlopen(url,timeout=60) as r: html=r.read().decode()
+          assert html.count('class="ge-article"') == 18
+          assert 'The New International Order' in html and 'The Millennium Transition' in html
+          assert 'data-ge-filter="ge02"' in html
+          class Images(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='img' and any(c in a.get('class','').split() for c in ('ge-photo','ge-logo','ge-banner')):
+                      with urlopen(urljoin(url,a['src']),timeout=60) as r: Image.open(BytesIO(r.read())).verify()
+                      print('Verified',a['src'])
+          Images().feed(html)
+          print('Verified all 18 articles, filters and embedded artwork')
+          PY
+
+      - name: Verify live corporate directory and profiles
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from urllib.parse import urljoin
+          from html.parser import HTMLParser
+          from PIL import Image
+          from io import BytesIO
+          base='https://blackboxprotocol-ttrpg.com/world/core/index.html'
+          class Directory(HTMLParser):
+              links=[]
+              logos=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and a.get('class')=='corp-card': self.links.append(a['href'])
+                  if tag=='img' and a.get('alt','').endswith(' logo'): self.logos.append(a['src'])
+          with urlopen(base,timeout=60) as r: page=r.read().decode()
+          d=Directory(); d.feed(page)
+          assert len(d.links)==20 and len(set(d.links))==20
+          for link in d.links:
+              url=urljoin(base,link)
+              with urlopen(url,timeout=60) as r: profile=r.read().decode()
+              assert 'corp-profile' in profile
+              p=Directory(); p.logos=[]; p.feed(profile)
+              assert len(p.logos)==1
+              with urlopen(urljoin(url,p.logos[0]),timeout=60) as r: Image.open(BytesIO(r.read())).verify()
+              print('Verified profile and logo:',link)
+          PY
+
+# Deploy corporate card hover sweep.
+
+# Deploy corporate logo contrast correction.
+
+# CH01: deploy Cindrix corporate history and division directory.
+
+# CH01 expanded historical dossier and 26 division descriptions.
+
+# CH01 expanded overview and Halden origins.
+
+# Deploy approved Cindrix Corporation parent artwork.
+
+# CH02A publish Veydran Group public history.
+
+# Remove Cindrix logo glow.
+
+# CH02B publish Vantrell Group public history.
+
+# CH03 publish Northreach Core history through January 2026.
+
+# CH04 deploy five original specialist retailer histories.
+
+# CH04A-01 expanded Ironfield profile.
+
+# CH04A-02 expanded Sentinel profile.
+
+# CH04A-03 expanded CircuitPoint profile.
+
+# CH04A-04 expanded Harvest & Homestead profile.
+
+# CH04A-05 expanded Ridgeline profile.
+
+# CH05-01 Blackgate corporate profile.
+
+# CH05-02 Vitalis corporate profile.
+
+# CH05-03 Redline corporate profile.
+
+# CH05-04 Freshfield corporate profile.
+
+# CH05-05 Haven Home corporate profile.
+
+# CH06-01 Stride Athletics corporate profile.
+
+# CH06-02 OfficePoint corporate profile.
+
+# CH06-03 Gridline Energy corporate profile.
+
+# CH06-04 Motorway Direct corporate profile.
+
+# CH06-05 Meridian Foodservice Supply corporate profile.
+
+# CH07 Restore six corporate storefront links.
+
+# WEB02: deploy icon-led Your Game. Your Way. homepage section.
+
+# WEB02: deploy matching hover sweep and metallic ownership ribbon.
+
+# Deploy WEB03.2 Core game page preview (9b9cca064e261ff28832069c5faef847de5831b6)
+
+# Deploy WEB03.2 Quick-Start layout preview
+
+# Deploy WEB03.2 handbook lightbox preview
+
+# Deploy cover-first Core navigation and flares
+
+# Deploy uploaded original Quick-Start covers with corrected paths
+
+# Deploy original full Game Master handbook cover
+
+# Deploy book covers without perimeter glow
+
+# Deploy Signal Lost and Dead Zone Game sections with handbook placeholders (0ff80af).
+
+# Deploy four Core publication covers on Books tab (a7cdfe8).
+
+# Deploy fourth play style and planned solo adventures (d056d1b).
+
+# Deploy Game page book covers without hover flash (4da6a85).
+
+# Deploy Software page companion tools and LAN overview (1d55ba6).
+
+# Deploy Software page with Dice Tray screenshot (5a8768e).
+
+# Deploy Downloads resource catalogue (c2016cc).
+
+# Deploy Community page (dd82a1b).
+
+# Deploy community social links (10d7a26).
+
+# Deploy Discord invitation (96f1f4d).
+
+      - name: Verify live Development Center
+        run: |
+          revision=$(git rev-parse --short HEAD)
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/development.html?revision=$revision" -o /tmp/development.html
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/community.html?revision=$revision" -o /tmp/community.html
+          grep -F "content=\"$revision\"" /tmp/development.html
+          for section in game software announcements; do
+            grep -F "id=\"$section\"" /tmp/development.html
+            grep -F "development.html#$section" /tmp/community.html
+          done
+
+      - name: Verify live development feed
+        run: |
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/data/development-updates.json?revision=$(git rev-parse --short HEAD)" -o /tmp/development-updates.json
+          cmp data/development-updates.json /tmp/development-updates.json
+          curl --fail --silent --show-error --location "https://blackboxprotocol-ttrpg.com/js/development-updates.js" -o /tmp/development-updates.js
+          cmp js/development-updates.js /tmp/development-updates.js
+
+# Deploy software showcase including Publisher placeholder (2026-12-07).
+
+# Refresh software showcase and temporary homepage construction notice (2026-12-07).
