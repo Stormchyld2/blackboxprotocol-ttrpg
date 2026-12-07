@@ -165,7 +165,7 @@ jobs:
           python - <<'PY'
           import ftplib, ssl, os, pathlib, io
           root = pathlib.Path('.')
-          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')] + sorted((root/'world/core/corporations').glob('*.html'))
+          pages = [root / n for n in ('index.html','game.html','books.html','world.html','software.html','downloads.html','community.html','development.html','dead-zone-suppliers.html','market/index.html','market/store.html','world/core/index.html','world/signal-lost/index.html','world/dead-zone/index.html')] + sorted((root/'world/core/corporations').glob('*.html'))
           assert all(p.is_file() for p in pages), 'Missing website pages'
           files = pages + [p for folder in ('css','js','images','mockups') for p in (root/folder).rglob('*') if p.is_file() and not p.is_symlink() and not any(x.startswith('.') for x in p.parts) and p.suffix.lower() in ('.css','.js','.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.woff','.woff2')]
           with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
@@ -545,3 +545,14 @@ jobs:
 # Deploy community social links (10d7a26).
 
 # Deploy Discord invitation (96f1f4d).
+
+      - name: Verify live Development Center
+        run: |
+          revision=$(git rev-parse --short HEAD)
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/development.html?revision=$revision" -o /tmp/development.html
+          curl --fail --silent --show-error --location --retry 5 "https://blackboxprotocol-ttrpg.com/community.html?revision=$revision" -o /tmp/community.html
+          grep -F "content=\"$revision\"" /tmp/development.html
+          for section in game software announcements; do
+            grep -F "id=\"$section\"" /tmp/development.html
+            grep -F "development.html#$section" /tmp/community.html
+          done
